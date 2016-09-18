@@ -6,7 +6,7 @@ ____
 
 == Exemplo de Uso
 
-[code,javascript]
+[source,javascript]
 ----
 var conexao=new CedrosDatabase();
 conexao.database_="gestao";
