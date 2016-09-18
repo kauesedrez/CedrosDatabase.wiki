@@ -1,0 +1,203 @@
+
+
+= Cedros Database Wiki
+
+
+Usa o controle ActiveX do Internet Explorer para criar um banco de dados local que roda ao lado do cliente, possibilitando a criação de sistemas complexos sem necessidade de se instalar um servidor.
+
+Usa apenas Javascript.
+
+== Iniciando um projeto CDB
+
+=== path.txt
+
+Editar o PATH.txt
+
+Coloque dentro da variável constante PATH o caminho completo do seu arquivo, por exemplo:
+        '\\\\Pastadarede\\Banco de Dados TXT\\databases\\'
+        OU
+        'D:\\Sistema\\databases\\'
+        Não esqueça das barras finais.
+	 Não esquecendo também de terminar sempre na pasta dos bando de dados “databases\\”
+
+
+Criar um banco e uma tabela no myadmin
+
+Inserir <meta charset="UTF-8" /> e mudar encodificação da página
+
+== Testar a conectividade
+
+[source,html]
+----
+<html>
+            <head>
+                <meta charset="UTF-8" />
+                <title>Teste banco de dados 1 CDB</title>
+                <script src="CDB/jquery.jss"></script>
+                <script src="CDB/path.txt"></script>
+                <script src="CDB/cedrosDb.jss"></script>
+
+                <script>
+                    
+                    var conexao=new CedrosDatabase();
+                    conexao.itWorks();
+                        
+                </script>
+            </head>
+            <body>
+            </body>
+        </html>
+----
+
+
+= Uso Geral
+
+== A classe CedrosDatabase
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase();
+    conexao.database_='Empresa'; 
+    conexao.table_='Clientes';
+
+    //em sistemas complexos, empresa e clientes devem ser passados por variaveis
+    //exemplo:
+    function deleta(b,t) {
+    
+        conexao.database_=b;
+        conexao.table_=t;
+        conexao.del('idade','18','<');
+        
+    }
+----
+
+A classe CedrosDatabase consiste em setar um banco de dados e uma tabela e trabalhar com eles a partir de então, através dos comandos nomedaconexao.database_ e nomedaconexao.table_. 
+Quando usado junto com jQuery, não deve ser instanciado dentro da jquery.
+
+= Funções
+
+== itWorks()
+
+____
+Escreve no documento da página uma mensagem caso a classe esteja funcionando corretamente.
+____
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase();
+    	conexao.itWorks();
+----
+
+== get()
+
+____
+Deve ser usado dentro de um call, como um onClick ou $(function(){});
+____
+
+Função de apoio que sozinha não cria um link com o banco de dados e deve ser usada depois de outro comando para extrair informações. 
+
+get(coluna,linha_correspondente_LINE)
+
+LINE começa do 1
+
+Return string
+
+[source,javascript]
+----
+conexao.getAll();                   
+var resultado=conexao.get("titulo",1);
+----
+
+Exemplo:
+[source,javascript]
+----
+var output_="<select id='selectVendedor'><option value=''>Selecione o Vendedor</option>";
+
+conexao.table_="vendedores";
+conexao.getAll();                       
+for(i=1;i<conexao.numLins;i++) {
+
+    nome=conexao.get("nome",i);
+    id=conexao.get("id",i);
+    output_+="<option value=\""+nome+"\">"+nome+"</option>";
+    
+}
+$("#vendedor").html(output_+"</select>");
+----
+
+== getWhen()
+
+____
+Deve ser usado dentro de um call, como um onClick ou $(function(){});
+____
+
+Retorna apenas o ultimo resultado, ainda útil quando se sabe o que se está procurando e o valor tem apenas um id, por exemplo. Se precisar varrer os resultado usar getWhere();
+
+getWhen(coluna_retorno,coluna_busca,valor);
+
+return string
+
+[source,javascript]
+----
+var resultado=conexao.getWhen("titulo","autor","Renato Russo");
+----
+
+Retorna uma string com o valor da ultima ocorrência onde autor==Renato Russo
+
+=== Variações
+
+* Min
+
+Retorna o valor numérico correspondente ao mínimo encontrado para a coluna determinada.
+
+Return int
+
+[source,javascript]
+----
+var resultado=conexao.getWhen(null,"valor","min");
+----
+
+* Max
+
+Retorna o valor numérico correspondente ao máximo encontrado para a coluna determinada.
+
+Atenção, deve ser declarado fora do loop for!
+
+Return int
+
+[source,javascript]
+----
+var idAtual=conexao.getWhen(null,"id","max");
+----
+
+____
+Exemplo: usar para criar o próximo id, visto que CDB não trabalha com chaves primárias e/ou auto incrementos.
+Quando usar para o próximo id não esquecer de incrementá-lo, exemplo:
+____
+
+[source,javascript]
+----
+novoMes = function() {
+
+    conexao.table_="meses";
+    
+    idAtual=conexao.getWhen(null,"id","max");
+    ano=prompt("Qual o ano?");
+    mes=prompt("Qual o mês?");
+    
+    
+    
+    conexao.insert([(idAtual+1),ano,mes]);
+    
+    alert("ok");
+    
+}
+----
+
+
+
+
+
+	
+
+
