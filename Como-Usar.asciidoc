@@ -194,6 +194,321 @@ novoMes = function() {
 }
 ----
 
+== getWhere()
+
+____
+Deve ser usado dentro de um call, como um onClick ou $(function(){});
+____
+
+Retorna uma array com o numero das linhas(LINE) que satisfazem a condição. Deve ser usado junto com um get para usar os resultados.
+
+O for que varre deve começar em 1 caso seja uma pesquisa numérica, pois o índice 0 é o nome da coluna.
+
+ATENÇÃO
+
+Não usar gets dentro de um laço for que seja contado com “i” pois irá gerar loop infinito.
+
+getWhere(coluna,valor[,modificador]);
+
+return array
+
+[source,javascript]
+----
+resultado = fornecedores.getWhere("idade","50",">=");
+
+if(conexao.numLins>0){
+
+    for(i=0;i< conexao.numLins;i++) {
+    
+        nome=fornecedores.get("nome",resultado[i]);
+        telefone=fornecedores.get("telefone",resultado[i]);
+        idade=fornecedores.get("idade",resultado[i]);
+        
+        fornecedores.escreve(nome+" | "+idade);
+    
+    }
+}
+else {
+
+    fornecedores.escreve("Nenhum resultado encontrado");
+
+}
+----
+
+O getWhere filtra os resultado e guarda dentro de uma array o número das linhas (LINES) que satisfazem o resultado, de forma que resultado[i] tem todas as linhas satisfatórias.  Depois basta usar get com resultado[i] para receber os resultados. 
+
+Outros usos:
+
+[source,javascript]
+----
+conexao.getWhere(“autor”,”Renato Russo”);
+conexao.getWhere(“cod_fornecedor”,”cbhdj6GhBBm”);
+----
+
+=== Modificadores
+
+[source, javascript]
+----
+>,>=,<,<=
+----
+
+O exemplo acima usa modificadores.
+
+=== numLins
+
+Retem o total de linhas da consulta
+
+conexao.numLins();
+
+return int;
+
+=== numCols
+
+Retem o total de colunas da consulta
+
+conexao.numCols();
+
+return int;
+
+[source,javascript]
+----
+<script>
+    
+    var conexao=new CedrosDatabase();
+    conexao.database_='cronicas';
+    conexao.table_='fics';
+
+    
+    
+    $(function(){
+                    
+    var resultado=conexao.getWhere("LINE","1",">=");
+
+    tracer("resultado.length= "+resultado.length+" | numLins: "+conexao.numLins+" | numCols: "+conexao.numCols);
+    });
+    
+    
+    
+    function tracer(x){
+    
+        $("#tracer").html(x);
+    
+    }
+    
+    
+</script>
+----
+
+== getAll()
+
+Seleciona toda a tabela e retorna um array bidimensional com todos os valores.
+
+ATENÇÃO
+
+Não usar gets dentro de um laço for que seja contado com “i” pois irá gerar loop infinito.
+
+return array
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase();
+conexao.database_="gestao";
+
+$(function(){
+
+    meses();
+
+});
+
+
+meses = function() {
+
+    conexao.table_="meses";
+    
+    conexao.getAll();
+    
+    if(conexao.numLins==0) {
+    
+        $("#selectMes").html("Nenhum mês cadastrado ainda");
+    
+    }
+    else {
+    
+        resultado="<select class='myInput'>";
+        
+        for(i=1;i<=conexao.numLins;i++) {
+        
+            id=conexao.get("id",i);
+            ano=conexao.get("ano",i);
+            mes=conexao.get("mes",i);
+            
+            resultado+="<option value='"+id+"'>"+mes+"/"+ano+"</option>";
+                
+        }
+        resultado+="</select>";
+        
+        $("#selectMes").html(resultado);    
+    
+    }
+
+}
+----
+
+Também gera numLins e numCols.
+
+[source,javascript]
+----
+resultado=conexao.getAll();
+
+tracer(resultado[0][1]); //exibe o nome da primeira coluna
+
+tracer("resultado.length= "+resultado.length+" | numLins: "+conexao.numLins+" | numCols: "+conexao.numCols);
+
+----
+
+resultado[0][n] retem o nome de todas as colunas.
+
+Varrendo o nome de todas as colunas da tabela
+
+[source,javascript]
+----
+$(function(){
+                
+    resultado=conexao.getAll();
+    
+    for(i=1;i<conexao.numCols;i++) {
+    
+        tracer(resultado[0][i]);
+    
+    }
+
+});
+
+
+
+function tracer(x){
+
+    $("#tracer").append(x+"<br>");
+
+}
+----
+
+== showTable()
+
+Exibe a tabela simples selecionada
+
+[source,javascript]
+----
+conexao.showTable();
+----
+
+return void;
+
+== insert()
+
+Insere valores na tabela selecionada.
+
+conexao.insert(array_novos_valores,html);
+
+array_novos_valores = [var1,var2,var3]
+
+html = true | false
+
+A array novos valores deve ser composta de todas as colunas da tabela, porem sem o LINE, que será autoincrement sempre. 
+
+O index da página deve estar em UTF-8 e deve ser adicionado o header <meta charset="UTF-8" />
+
+[source,javascript]
+----
+    var x = [variavel1,variavel2,...,variavelN]; 
+    conexao.insert(x);
+    
+    ou
+    
+    conexao.insert([variavel1,variavel2,...,variavelN]);
+    
+    ou 
+    
+    conexao.insert(["string1",...,"string N"]);
+----
+
+=== html
+
+true = decodifica qualquer  \n para <br /> em todas as inserções
+
+exemplo:conexao.insert([variavel1,variavel2,...,variavelN],true);
+
+== update()
+
+Altera determinado valor quando o teste é bem sucedido. 
+
+conexao.update("coluna","valor_a_ser_alterado","coluna_teste ","valor_do_teste"[,”modificador”]);
+
+[source,javascript]
+----
+conexao.update("idade","100","nome","João da Silva");
+----
+
+=== Modificadores
+
+____
+>,>=,<,<=
+____
+
+[source,javascript]
+----
+conexao.update("score","10","idade","18",”>=”);
+----
+
+== erase()
+
+Apaga um ou mais valores se determinado teste for verdadeiro. Apaga apenas o valor correspondente à coluna_alvo, e não uma linha inteira. Para apagar uma linha ver del().
+
+conexao.erase(coluna_alvo,coluna_teste,valor_teste);
+
+[source,javascript]
+----
+conexao.erase("endereco","idade","26");
+----
+
+=== Modificadores
+
+____
+<,<=,>,>=
+____
+
+[source,javascript]
+----
+conexao.erase("Nome","idade","18",”>=”);
+----
+
+== del()
+
+Apaga uma linha inteira quando a condição é verdadeira
+
+conexao.del(“coluna”,”valor”[,”modificador”]);
+
+[source,javascript]
+----
+conexao.del("idade","18",”>=”);
+conexao.del("autor","Renato Russo");
+----
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
