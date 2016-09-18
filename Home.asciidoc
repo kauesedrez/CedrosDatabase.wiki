@@ -4,4 +4,52 @@ ____
 Use os menus ao lado para navegar
 ____
 
+== Exemplo de Uso
+
+[code,javascript]
+----
+var conexao=new CedrosDatabase();
+conexao.database_="gestao";
+
+$(function(){
+
+    meses();
+
+});
+
+
+meses = function() {
+
+    conexao.table_="meses";
+    
+    conexao.getAll();
+    
+    if(conexao.numLins==0) {
+    
+        $("#selectMes").html("Nenhum mês cadastrado ainda");
+    
+    }
+    else {
+    
+        resultado="<select class='myInput'>";
+        
+        for(i=1;i<=conexao.numLins;i++) {
+        
+            id=conexao.get("id",i);
+            ano=conexao.get("ano",i);
+            mes=conexao.get("mes",i);
+            
+            resultado+="<option value='"+id+"'>"+mes+"/"+ano+"</option>";
+                
+        }
+        resultado+="</select>";
+        
+        $("#selectMes").html(resultado);    
+    
+    }
+
+}
+----
+
+
 
