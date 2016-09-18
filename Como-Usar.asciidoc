@@ -494,6 +494,109 @@ conexao.del("idade","18",”>=”);
 conexao.del("autor","Renato Russo");
 ----
 
+== getDatabases()
+
+Retorna um array com o nome de todos os bancos de dados.
+
+return array
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase();           
+var banco=conexao.getDatabases();   
+alert(banco[0]);
+----
+
+== getTables()
+
+Retorna um array com o nome simples de cada tabela do banco de dados selecionado.
+
+____
+getTables(banco_de_dados);
+____
+
+return array
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase(); 
+var tabelas=conexao.getTables(cronicas);   
+alert(tabelas[0]);
+----
+
+== renameTable()
+
+Renomeia a tabela selecionada
+
+____
+renameTable(banco_de_dados,tabela,novo_nome);
+____
+
+[source,javascript]
+----
+conexao.renameTable("Empresa","Clientes","Clientes_abril");
+----
+
+== renameDatabase()
+
+Renomeia o banco de dados 
+
+____
+renameDatabase(banco_de_dados,novo_nome);
+____
+
+[source,javascript]
+----
+conexao.renameDatabase("empresa","empresa_1_tri");
+----
+
+== deleteTable()
+
+Deleta a tabela selecionada
+
+____
+deleteTable(banco_de_dados,tabela);
+____
+
+[source,javascript]
+----
+var conexao=new CedrosDatabase();
+conexao.deleteTable('Empresa','Clientes');
+----
+
+== deleteDatabase()
+
+Apaga o banco de dados selecionado
+
+____
+deleteDatabase(banco_de_dados);
+____
+
+== createDatabase()
+
+Cria uma tabela no banco de dados selecionado.
+
+____
+createDatabase(nome_da_tabela,colunas)
+____
+
+nome_da_tabela string
+
+colunas string sepado por vírgula
+
+retorna “ok”(string) caso operação seja efetuada com sucesso ou e.message caso falhe.
+
+== createTable()
+
+Cria um novo banco de dados
+
+____
+createTable(nome_novo_banco_de_dados)
+____
+
+retorna “ok”(string) caso operação seja efetuada com sucesso ou e.message caso falhe.
+
+
 
 
 
